@@ -3,15 +3,37 @@ if (( ! $+commands[opencode] )); then
 fi
 
 # -------------------------------------------------------------------
+# Version detection — v2 uses "--completions", v1 uses "completion"
+# -------------------------------------------------------------------
+
+if opencode --completions zsh &>/dev/null; then
+  typeset -g _OPENCODE_V2=1
+else
+  typeset -g _OPENCODE_V2=0
+fi
+
+# -------------------------------------------------------------------
 # Aliases — core TUI
 # -------------------------------------------------------------------
 
 alias oc='opencode'
 alias occ='opencode --continue'
-alias ocfc='opencode --fork --continue'
-alias ocm='opencode --model'
+if (( _OPENCODE_V2 )); then
+  alias ocfc='opencode run --fork --continue'  # v2: --fork is only on "run"
+  alias ocmin='opencode mini'
+  alias ocminc='opencode mini --continue'
+else
+  alias ocfc='opencode --fork --continue'
+fi
+if (( _OPENCODE_V2 )); then
+  alias ocm='opencode run --model'  # v2: --model is only on "run"
+else
+  alias ocm='opencode --model'
+fi
 alias ocp='opencode --prompt'
-alias ocpu='opencode --pure'
+if (( ! _OPENCODE_V2 )); then
+  alias ocpu='opencode --pure'  # v1 only
+fi
 
 # -------------------------------------------------------------------
 # Aliases — run (non-interactive)
@@ -19,10 +41,14 @@ alias ocpu='opencode --pure'
 
 alias ocr='opencode run'
 alias ocrc='opencode run --continue'
-alias ocrs='opencode run --share'
+if (( ! _OPENCODE_V2 )); then
+  alias ocrs='opencode run --share'  # v1 only
+fi
 alias ocrj='opencode run --format json'
 alias ocrf='opencode run --file'
-alias ocra='opencode run --attach'
+if (( ! _OPENCODE_V2 )); then
+  alias ocra='opencode run --attach'  # v1 only
+fi
 alias ocrq='opencode run --dangerously-skip-permissions'
 
 # -------------------------------------------------------------------
@@ -30,8 +56,17 @@ alias ocrq='opencode run --dangerously-skip-permissions'
 # -------------------------------------------------------------------
 
 alias ocs='opencode serve'
-alias ocw='opencode web'
-alias oca='opencode attach'
+if (( _OPENCODE_V2 )); then
+  alias ocss='opencode service start'
+  alias ocshr='opencode service stop'
+  alias ocsr='opencode service restart'
+  alias ocstt='opencode service status'
+  alias ocpair='opencode pair'
+  alias ocpairr='opencode pair --remote'
+else
+  alias ocw='opencode web'  # v1 only
+  alias oca='opencode attach'  # v1 only
+fi
 alias ocacp='opencode acp'
 
 # -------------------------------------------------------------------
@@ -48,8 +83,10 @@ alias oclogout='opencode auth logout'
 # -------------------------------------------------------------------
 
 alias ocmo='opencode models'
-alias ocmor='opencode models --refresh'
-alias ocmov='opencode models --verbose'
+if (( ! _OPENCODE_V2 )); then
+  alias ocmor='opencode models --refresh'  # v1 only
+  alias ocmov='opencode models --verbose'  # v1 only
+fi
 
 # -------------------------------------------------------------------
 # Aliases — MCP
@@ -60,15 +97,22 @@ alias ocmca='opencode mcp add'
 alias ocmcl='opencode mcp list'
 alias ocmcau='opencode mcp auth'
 alias ocmclo='opencode mcp logout'
-alias ocmcd='opencode mcp debug'
+if (( ! _OPENCODE_V2 )); then
+  alias ocmcd='opencode mcp debug'  # v1 only
+fi
 
 # -------------------------------------------------------------------
 # Aliases — agents
 # -------------------------------------------------------------------
 
-alias ocag='opencode agent'
-alias ocagl='opencode agent list'
-alias ocagc='opencode agent create'
+if (( _OPENCODE_V2 )); then
+  # v2: only "debug agents" exists (list only, no create/list subcommands)
+  alias ocag='opencode debug agents'
+else
+  alias ocag='opencode agent'
+  alias ocagl='opencode agent list'
+  alias ocagc='opencode agent create'
+fi
 
 # -------------------------------------------------------------------
 # Aliases — sessions
@@ -89,34 +133,47 @@ alias ocstm='opencode stats --models'
 # Aliases — export / import
 # -------------------------------------------------------------------
 
-alias ocex='opencode export'
-alias ocim='opencode import'
+if (( _OPENCODE_V2 )); then
+  alias ocex='opencode session export'  # v2: moved under session
+  alias ocim='opencode session import'  # v2: moved under session
+else
+  alias ocex='opencode export'
+  alias ocim='opencode import'
+fi
 
 # -------------------------------------------------------------------
 # Aliases — GitHub
 # -------------------------------------------------------------------
 
-alias ocgh='opencode github'
-alias ocghi='opencode github install'
-alias ocghr='opencode github run'
-alias ocpr='opencode pr'
+if (( ! _OPENCODE_V2 )); then
+  alias ocgh='opencode github'  # v1 only
+  alias ocghi='opencode github install'  # v1 only
+  alias ocghr='opencode github run'  # v1 only
+  alias ocpr='opencode pr'  # v1 only
+fi
 
 # -------------------------------------------------------------------
 # Aliases — plugins
 # -------------------------------------------------------------------
 
 alias ocpl='opencode plugin'
-alias ocplug='opencode plug'
-alias ocplg='opencode plugin --global'
+if (( ! _OPENCODE_V2 )); then
+  alias ocplug='opencode plug'  # v1 only
+  alias ocplg='opencode plugin --global'  # v1 only
+fi
 
 # -------------------------------------------------------------------
 # Aliases — debug / database
 # -------------------------------------------------------------------
 
 alias ocdbg='opencode debug'
-alias ocdb='opencode db'
-alias ocdbp='opencode db path'
-alias ocdbm='opencode db migrate'
+if (( _OPENCODE_V2 )); then
+  alias ocdbp='opencode debug paths'  # v2: db path -> debug paths
+else
+  alias ocdb='opencode db'  # v1 only
+  alias ocdbp='opencode db path'
+  alias ocdbm='opencode db migrate'  # v1 only — no migrate in v2
+fi
 
 # -------------------------------------------------------------------
 # Aliases — maintenance
