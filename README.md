@@ -13,6 +13,15 @@ Compatible with [oh‑my‑zsh](https://github.com/ohmyzsh/ohmyzsh).
   (oh‑my‑zsh sets this automatically; for standalone shells the plugin falls
   back to `$HOME/.cache/zsh`).
 
+## Version Support
+
+The plugin automatically detects whether you're running opencode v1 or v2 and
+adjusts the available aliases accordingly. Both versions are fully supported:
+
+- **v2.x** — all core commands, plus new `mini`, `service`, and `pair` aliases
+- **v1.x** — legacy aliases for `web`, `attach`, `github`, `db`, and other
+  v1-only features
+
 ## Enable
 
 ### Oh‑my‑zsh
@@ -38,7 +47,7 @@ source /path/to/opencode.plugin.zsh
 | Launch opencode in this project  | `oc`               |
 | Pick up where you left off       | `occ`              |
 | Ask a quick question, no TUI     | `ocr "question"`   |
-| Attach to a remote server        | `oca <url>`        |
+| Start minimal TUI (v2)           | `ocmin`            |
 | Check your usage and costs       | `ocst`             |
 | Upgrade to the latest version    | `ocup`             |
 
@@ -56,62 +65,143 @@ All aliases use the `oc` prefix. The scheme helps you guess them:
 Prefix `oc` runs `opencode` (the TUI). Add `c` for `--continue` to resume
 where you left off: `occ`, `ocrc`.
 
-| Alias    | Command                                       | Description                      |
-| -------- | --------------------------------------------- | -------------------------------- |
-| `oc`     | `opencode`                                    | Launch TUI                       |
-| `occ`    | `opencode --continue`                         | Continue last session            |
-| `ocfc`   | `opencode --fork --continue`                  | Fork last session                |
-| `ocm`    | `opencode --model`                            | Launch with a specific model     |
-| `ocp`    | `opencode --prompt`                           | Launch with an initial prompt    |
-| `ocpu`   | `opencode --pure`                             | Launch without plugins           |
-| `ocr`    | `opencode run`                                | Run non-interactive              |
-| `ocrc`   | `opencode run --continue`                     | Continue in run mode             |
-| `ocrs`   | `opencode run --share`                        | Run and share the session        |
-| `ocrj`   | `opencode run --format json`                  | Run with JSON output             |
-| `ocrf`   | `opencode run --file`                         | Run with files attached          |
-| `ocra`   | `opencode run --attach`                       | Run attached to a server         |
-| `ocrq`   | `opencode run --dangerously-skip-permissions` | Quick run (skip permission asks) |
-| `ocs`    | `opencode serve`                              | Start headless server            |
-| `ocw`    | `opencode web`                                | Start server with web UI         |
-| `oca`    | `opencode attach`                             | Attach TUI to running server     |
-| `ocacp`  | `opencode acp`                                | Start ACP server                 |
-| `ocau`   | `opencode auth`                               | Manage credentials               |
-| `oclogin`| `opencode auth login`                         | Log in to a provider             |
-| `ocaul`  | `opencode auth list`                          | List authenticated providers     |
-| `oclogout`| `opencode auth logout`                       | Log out of a provider            |
-| `ocmo`   | `opencode models`                             | List available models            |
-| `ocmor`  | `opencode models --refresh`                   | Refresh models cache             |
-| `ocmov`  | `opencode models --verbose`                   | List models with metadata        |
-| `ocmc`   | `opencode mcp`                                | Manage MCP servers               |
-| `ocmca`  | `opencode mcp add`                            | Add an MCP server                |
-| `ocmcl`  | `opencode mcp list`                           | List MCP servers                 |
-| `ocmcau` | `opencode mcp auth`                           | Authenticate with an MCP server  |
-| `ocmclo` | `opencode mcp logout`                         | Remove MCP credentials           |
-| `ocmcd`  | `opencode mcp debug`                          | Debug MCP connection issues      |
-| `ocag`   | `opencode agent`                              | Manage agents                    |
-| `ocagl`  | `opencode agent list`                         | List agents                      |
-| `ocagc`  | `opencode agent create`                       | Create a new agent               |
-| `ocse`   | `opencode session`                            | Manage sessions                  |
-| `ocsel`  | `opencode session list`                       | List sessions                    |
-| `ocsed`  | `opencode session delete`                     | Delete a session                 |
-| `ocst`   | `opencode stats`                              | Show usage statistics            |
-| `ocstm`  | `opencode stats --models`                     | Show per-model usage breakdown   |
-| `ocex`   | `opencode export`                             | Export session data as JSON      |
-| `ocim`   | `opencode import`                             | Import session from JSON/URL     |
-| `ocgh`   | `opencode github`                             | Manage GitHub agent              |
-| `ocghi`  | `opencode github install`                     | Install GitHub agent             |
-| `ocghr`  | `opencode github run`                         | Run GitHub agent                 |
-| `ocpr`   | `opencode pr`                                 | Fetch PR and run opencode on it  |
-| `ocpl`   | `opencode plugin`                             | Install a plugin                 |
-| `ocplug` | `opencode plug`                               | Shorthand for `plugin`           |
-| `ocplg`  | `opencode plugin --global`                    | Install plugin globally          |
-| `ocdbg`  | `opencode debug`                              | Debugging and troubleshooting    |
-| `ocdb`   | `opencode db`                                 | Database utilities               |
-| `ocdbp`  | `opencode db path`                            | Print database file path         |
-| `ocdbm`  | `opencode db migrate`                         | Migrate JSON data to SQLite      |
-| `ocup`   | `opencode upgrade`                            | Upgrade opencode                 |
-| `ocun`   | `opencode uninstall`                          | Uninstall opencode               |
-| `occom`  | `opencode completion`                         | Print shell completion script    |
+### Core TUI
+
+| Alias    | Command                                       | Version | Description                      |
+| -------- | --------------------------------------------- | ------- | -------------------------------- |
+| `oc`     | `opencode`                                    | both    | Launch TUI                       |
+| `occ`    | `opencode --continue`                         | both    | Continue last session            |
+| `ocfc`   | v2: `opencode run --fork --continue`          | both    | Fork last session                |
+|          | v1: `opencode --fork --continue`              |         |                                  |
+| `ocm`    | v2: `opencode run --model`                    | both    | Launch with a specific model     |
+|          | v1: `opencode --model`                        |         |                                  |
+| `ocp`    | `opencode --prompt`                           | both    | Launch with an initial prompt    |
+| `ocpu`   | `opencode --pure`                             | v1      | Launch without plugins           |
+| `ocmin`  | `opencode mini`                               | v2      | Start minimal interactive TUI    |
+| `ocminc` | `opencode mini --continue`                    | v2      | Continue in minimal TUI          |
+
+### Run (non-interactive)
+
+| Alias    | Command                                       | Version | Description                      |
+| -------- | --------------------------------------------- | ------- | -------------------------------- |
+| `ocr`    | `opencode run`                                | both    | Run non-interactive              |
+| `ocrc`   | `opencode run --continue`                     | both    | Continue in run mode             |
+| `ocrs`   | `opencode run --share`                        | v1      | Run and share the session        |
+| `ocrj`   | `opencode run --format json`                  | both    | Run with JSON output             |
+| `ocrf`   | `opencode run --file`                         | both    | Run with files attached          |
+| `ocra`   | `opencode run --attach`                       | v1      | Run attached to a server         |
+| `ocrq`   | `opencode run --dangerously-skip-permissions` | both    | Quick run (skip permission asks) |
+
+### Server
+
+| Alias    | Command                                       | Version | Description                      |
+| -------- | --------------------------------------------- | ------- | -------------------------------- |
+| `ocs`    | `opencode serve`                              | both    | Start headless server            |
+| `ocw`    | `opencode web`                                | v1      | Start server with web UI         |
+| `oca`    | `opencode attach`                             | v1      | Attach TUI to running server     |
+| `ocacp`  | `opencode acp`                                | both    | Start ACP server                 |
+| `ocss`   | `opencode service start`                      | v2      | Start background service         |
+| `ocshr`  | `opencode service stop`                       | v2      | Stop background service          |
+| `ocsr`   | `opencode service restart`                    | v2      | Restart background service       |
+| `ocstt`  | `opencode service status`                     | v2      | Show service status              |
+| `ocpair` | `opencode pair`                               | v2      | Generate pairing links           |
+| `ocpairr`| `opencode pair --remote`                      | v2      | Generate remote pairing links    |
+
+### Auth
+
+| Alias     | Command                          | Version | Description                      |
+| --------- | -------------------------------- | ------- | -------------------------------- |
+| `ocau`    | `opencode auth`                  | both    | Manage credentials               |
+| `oclogin` | `opencode auth login`            | both    | Log in to a provider             |
+| `ocaul`   | `opencode auth list`             | both    | List authenticated providers     |
+| `oclogout`| `opencode auth logout`           | both    | Log out of a provider            |
+
+### Models
+
+| Alias   | Command                       | Version | Description               |
+| ------- | ----------------------------- | ------- | ------------------------- |
+| `ocmo`  | `opencode models`             | both    | List available models     |
+| `ocmor` | `opencode models --refresh`   | v1      | Refresh models cache      |
+| `ocmov` | `opencode models --verbose`   | v1      | List models with metadata |
+
+### MCP
+
+| Alias   | Command                  | Version | Description                 |
+| ------- | ------------------------ | ------- | --------------------------- |
+| `ocmc`  | `opencode mcp`           | both    | Manage MCP servers          |
+| `ocmca` | `opencode mcp add`       | both    | Add an MCP server           |
+| `ocmcl` | `opencode mcp list`      | both    | List MCP servers            |
+| `ocmcau`| `opencode mcp auth`      | both    | Authenticate with an MCP    |
+| `ocmclo`| `opencode mcp logout`    | both    | Remove MCP credentials      |
+| `ocmcd` | `opencode mcp debug`     | v1      | Debug MCP connection issues |
+
+### Agents
+
+| Alias  | Command                                  | Version | Description           |
+| ------ | ---------------------------------------- | ------- | --------------------- |
+| `ocag` | v2: `opencode debug agents`              | both    | List agents           |
+|        | v1: `opencode agent`                     |         |                       |
+| `ocagl`| `opencode agent list`                    | v1      | List agents           |
+| `ocagc`| `opencode agent create`                  | v1      | Create a new agent    |
+
+### Sessions
+
+| Alias  | Command                    | Version | Description        |
+| ------ | -------------------------- | ------- | ------------------ |
+| `ocse` | `opencode session`         | both    | Manage sessions    |
+| `ocsel`| `opencode session list`    | both    | List sessions      |
+| `ocsed`| `opencode session delete`  | both    | Delete a session   |
+
+### Stats
+
+| Alias  | Command                  | Version | Description                     |
+| ------ | ------------------------ | ------- | ------------------------------- |
+| `ocst` | `opencode stats`         | both    | Show usage statistics           |
+| `ocstm`| `opencode stats --models`| both    | Show per-model usage breakdown  |
+
+### Export / Import
+
+| Alias | Command                              | Version | Description               |
+| ----- | ------------------------------------ | ------- | ------------------------- |
+| `ocex`| v2: `opencode session export`        | both    | Export session data       |
+|       | v1: `opencode export`                |         |                           |
+| `ocim`| v2: `opencode session import`        | both    | Import session            |
+|       | v1: `opencode import`                |         |                           |
+
+### GitHub (v1 only)
+
+| Alias  | Command                    | Version | Description              |
+| ------ | -------------------------- | ------- | ------------------------ |
+| `ocgh` | `opencode github`          | v1      | Manage GitHub agent      |
+| `ocghi`| `opencode github install`  | v1      | Install GitHub agent     |
+| `ocghr`| `opencode github run`      | v1      | Run GitHub agent         |
+| `ocpr` | `opencode pr`              | v1      | Fetch PR and run         |
+
+### Plugins
+
+| Alias   | Command                       | Version | Description           |
+| ------- | ----------------------------- | ------- | --------------------- |
+| `ocpl`  | `opencode plugin`             | both    | Manage plugins        |
+| `ocplug`| `opencode plug`               | v1      | Shorthand for plugin  |
+| `ocplg` | `opencode plugin --global`    | v1      | Install plugin globally|
+
+### Debug / Database
+
+| Alias  | Command                              | Version | Description               |
+| ------ | ------------------------------------ | ------- | ------------------------- |
+| `ocdbg`| `opencode debug`                     | both    | Debugging and troubleshooting |
+| `ocdb` | `opencode db`                        | v1      | Database utilities        |
+| `ocdbp`| v2: `opencode debug paths`           | both    | Print database file path  |
+|        | v1: `opencode db path`               |         |                           |
+| `ocdbm`| `opencode db migrate`                | v1      | Migrate JSON to SQLite    |
+
+### Maintenance
+
+| Alias  | Command                   | Version | Description                    |
+| ------ | ------------------------- | ------- | ------------------------------ |
+| `ocup` | `opencode upgrade`        | both    | Upgrade opencode               |
+| `ocun` | `opencode uninstall`      | both    | Uninstall opencode             |
+| `occom`| `opencode completion`     | both    | Print shell completion script  |
 
 ## Examples
 
@@ -131,28 +221,40 @@ ocmo
 # Run with JSON output, useful for scripting
 ocrj "Check for security issues" > audit.json
 
-# Start a headless server that other terminals can attach to
-ocs --port 4096
-
-# Attach a TUI to that server from another terminal
-oca http://localhost:4096
+# Start minimal TUI for quick tasks (v2)
+ocmin
 
 # Show token usage and cost
 ocst
 
 # Install a plugin
 ocpl opencode-model-scout
+
+# Generate pairing link for browser/app (v2)
+ocpair
+
+# Generate remote pairing link (v2)
+ocpairr
 ```
 
 ## Completion
 
-On the first shell startup after enabling this plugin, `opencode completion zsh`
-runs in the background and caches the output to
-`$ZSH_CACHE_DIR/completions/_opencode`. After that, tab-completion works for
-all opencode commands and flags.
+On the first shell startup after enabling this plugin, the completion script is
+generated in the background and cached to
+`$ZSH_CACHE_DIR/completions/_opencode`. The plugin automatically uses the
+correct command for your version:
+
+- **v2**: `opencode --completions zsh`
+- **v1**: `opencode completion zsh`
+
+After that, tab-completion works for all opencode commands and flags.
 
 If completions are missing or outdated, regenerate them manually:
 
 ```zsh
+# v2
+opencode --completions zsh > "$ZSH_CACHE_DIR/completions/_opencode"
+
+# v1
 opencode completion zsh > "$ZSH_CACHE_DIR/completions/_opencode"
 ```
