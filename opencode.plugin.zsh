@@ -138,4 +138,9 @@ if [[ ! -f "$ZSH_CACHE_DIR/completions/_opencode" ]]; then
   _comps[opencode]=_opencode
 fi
 
-command opencode completion zsh >! "$ZSH_CACHE_DIR/completions/_opencode" &|
+# Generate completions; opencode v2 uses "--completions", v1 uses "completion".
+if opencode --completions zsh &>/dev/null; then
+  command opencode --completions zsh >! "$ZSH_CACHE_DIR/completions/_opencode" &|
+elif opencode completion zsh &>/dev/null; then
+  command opencode completion zsh >! "$ZSH_CACHE_DIR/completions/_opencode" &|
+fi
